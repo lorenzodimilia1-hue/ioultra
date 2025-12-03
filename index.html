@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="it">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iO Ultra</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      width: 100%;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    .app-container {
+      width: 100%;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100%;
+      padding: 2rem;
+      animation: fadeIn 0.4s ease-in;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 500px;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      width: 100%;
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .app-header h1 {
+      color: #667eea;
+      font-size: 2rem;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .app-header p {
+      color: #666;
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #333;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.875rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 1rem;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .sync-container {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+
+    .bluetooth-icon {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 2rem;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .sync-status {
+      font-size: 1.3rem;
+      color: #333;
+      margin: 1rem 0;
+      font-weight: 600;
+    }
+
+    .loading-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 2rem 0;
+    }
+
+    .loading-progress {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      width: 0%;
+      transition: width 0.3s;
+      border-radius: 10px;
+    }
+
+    .dashboard {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .dashboard-header {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .user-info h2 {
+      margin: 0 0 0.5rem 0;
+      color: #333;
+      font-size: 1.8rem;
+    }
+
+    .user-info p {
+      margin: 0;
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    .device-badge {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 15px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      transition: transform 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      margin-bottom: 1rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #667eea;
+      margin: 0.5rem 0;
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    .activity-card {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .activity-card h3 {
+      margin: 0 0 1.5rem 0;
+      color: #333;
+      font-size: 1.4rem;
+    }
+
+    .activity-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .activity-item {
+      padding: 1rem;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-info {
+      flex: 1;
+    }
+
+    .activity-title {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 0.25rem;
+    }
+
+    .activity-time {
+      color: #999;
+      font-size: 0.85rem;
+    }
+
+    .activity-value {
+      font-weight: bold;
+      color: #667eea;
+      font-size: 1.1rem;
+    }
+
+    .appointments-section {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 2rem;
+    }
+
+    .appointments-section h3 {
+      margin: 0 0 1.5rem 0;
+      color: #333;
+      font-size: 1.4rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .tab {
+      padding: 1rem 2rem;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #666;
+      transition: all 0.3s;
+      border-bottom: 3px solid transparent;
+      position: relative;
+      bottom: -2px;
+    }
+
+    .tab.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    .tab:hover {
+      color: #667eea;
+    }
+
+    .appointment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .appointment-card {
+      border: 2px solid #f0f0f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .appointment-card:hover {
+      border-color: #667eea;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .appointment-card.selected {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+
+    .appointment-type {
+      font-weight: 600;
+      color: #333;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .appointment-duration {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .appointment-price {
+      color: #667eea;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .map-section {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .map-section h3 {
+      margin: 0 0 1.5rem 0;
+      color: #333;
+      font-size: 1.4rem;
+    }
+
+    .map-container {
+      width: 100%;
+      height: 400px;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      margin-bottom: 1.5rem;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .map-marker {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: #667eea;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 3px solid white;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+
+    .map-marker:hover {
+      transform: rotate(-45deg) scale(1.2);
+      z-index: 10;
+    }
+
+    .map-marker::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: white;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .clinics-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .clinic-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      border: 2px solid #f0f0f0;
+      border-radius: 10px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .clinic-item:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+
+    .clinic-info h4 {
+      margin: 0 0 0.25rem 0;
+      color: #333;
+      font-size: 1.1rem;
+    }
+
+    .clinic-address {
+      color: #666;
+      font-size: 0.85rem;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .clinic-distance {
+      color: #667eea;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .clinic-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-book {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-book:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+
+    .btn-info {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-info:hover {
+      background: #e0e0e0;
+    }
+
+    .urgent-badge {
+      display: inline-block;
+      background: #ff6b6b;
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs {
+        overflow-x: auto;
+      }
+
+      .appointment-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .clinic-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container"><!-- Login Screen -->
+   <div id="loginScreen" class="screen active">
+    <div class="form-card">
+     <div class="app-header">
+      <h1 id="appTitle">iO Ultra</h1>
+      <p id="appSubtitle">Il tuo compagno di salute</p>
+     </div>
+     <form id="loginForm">
+      <div class="form-group"><label for="username">Nome utente</label> <input type="text" id="username" required placeholder="Inserisci il tuo nome">
+      </div>
+      <div class="form-group"><label for="email">Email</label> <input type="email" id="email" required placeholder="esempio@email.com">
+      </div><button type="submit" class="btn btn-primary">Continua</button>
+     </form>
+    </div>
+   </div><!-- Sync Screen -->
+   <div id="syncScreen" class="screen">
+    <div class="form-card">
+     <div class="sync-container">
+      <svg class="bluetooth-icon" viewbox="0 0 24 24" fill="none"><path d="M12 2L6 8L10 12L6 16L12 22V2Z" fill="#667eea" /> <path d="M12 2L18 8L14 12L18 16L12 22V2Z" fill="#764ba2" />
+      </svg>
+      <h2 class="sync-status" id="syncStatus">Sincronizzazione con il dispositivo...</h2>
+      <div class="loading-bar">
+       <div class="loading-progress" id="loadingProgress"></div>
+      </div>
+      <p id="welcomeMessage" style="color: #666; font-size: 1rem;">Connessione in corso...</p>
+     </div>
+    </div>
+   </div><!-- Dashboard Screen -->
+   <div id="dashboardScreen" class="screen">
+    <div class="dashboard">
+     <div class="dashboard-header">
+      <div class="user-info">
+       <h2 id="dashboardGreeting">Bentornato, Utente</h2>
+       <p>Ultimo aggiornamento: <span id="lastUpdate">Adesso</span></p>
+      </div>
+      <div class="device-badge">
+       <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor"><path d="M12 2L6 8L10 12L6 16L12 22V2Z" /> <path d="M12 2L18 8L14 12L18 16L12 22V2Z" />
+       </svg> Dispositivo connesso
+      </div>
+     </div>
+     <div class="stats-grid">
+      <div class="stat-card">
+       <svg class="stat-icon" viewbox="0 0 24 24" fill="none"><path d="M3 13H9L11 7L15 19L17 13H21" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+       </svg>
+       <div class="stat-value">
+        72
+       </div>
+       <div class="stat-label">
+        Battito cardiaco (bpm)
+       </div>
+      </div>
+      <div class="stat-card">
+       <svg class="stat-icon" viewbox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#667eea" stroke-width="2" /> <path d="M12 6V12L16 14" stroke="#667eea" stroke-width="2" stroke-linecap="round" />
+       </svg>
+       <div class="stat-value">
+        7.2h
+       </div>
+       <div class="stat-label">
+        Sonno
+       </div>
+      </div>
+      <div class="stat-card">
+       <svg class="stat-icon" viewbox="0 0 24 24" fill="none"><path d="M22 12H18L15 21L9 3L6 12H2" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+       </svg>
+       <div class="stat-value">
+        8,547
+       </div>
+       <div class="stat-label">
+        Passi
+       </div>
+      </div>
+      <div class="stat-card">
+       <svg class="stat-icon" viewbox="0 0 24 24" fill="none"><path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+       </svg>
+       <div class="stat-value">
+        342
+       </div>
+       <div class="stat-label">
+        Calorie bruciate
+       </div>
+      </div>
+     </div>
+     <div class="appointments-section">
+      <h3 id="appointmentsTitle">Prenota Visita Medica</h3>
+      <div class="tabs"><button class="tab active" id="routineTab" onclick="switchTab('routine')">Routine</button> <button class="tab" id="urgentTab" onclick="switchTab('urgent')">Urgente</button>
+      </div>
+      <div id="routineAppointments" class="appointment-grid">
+       <div class="appointment-card" onclick="selectAppointment(this)">
+        <div class="appointment-type">
+         Visita generale
+        </div>
+        <div class="appointment-duration">
+         ��� 30 minuti
+        </div>
+        <div class="appointment-price">
+         €50
+        </div>
+       </div>
+       <div class="appointment-card" onclick="selectAppointment(this)">
+        <div class="appointment-type">
+         Controllo cardiologico
+        </div>
+        <div class="appointment-duration">
+         ⏱ 45 minuti
+        </div>
+        <div class="appointment-price">
+         €80
+        </div>
+       </div>
+       <div class="appointment-card" onclick="selectAppointment(this)">
+        <div class="appointment-type">
+         Analisi del sangue
+        </div>
+        <div class="appointment-duration">
+         ⏱ 15 minuti
+        </div>
+        <div class="appointment-price">
+         €35
+        </div>
+       </div>
+       <div class="appointment-card" onclick="selectAppointment(this)">
+        <div class="appointment-type">
+         Consulenza nutrizionale
+        </div>
+        <div class="appointment-duration">
+         ⏱ 60 minuti
+        </div>
+        <div class="appointment-price">
+         €60
+        </div>
+       </div>
+      </div>
+      <div id="urgentAppointments" class="appointment-grid" style="display: none;">
+       <div class="appointment-card" onclick="selectAppointment(this)"><span class="urgent-badge">URGENTE</span>
+        <div class="appointment-type">
+         Pronto soccorso
+        </div>
+        <div class="appointment-duration">
+         ⏱ Immediato
+        </div>
+        <div class="appointment-price">
+         €120
+        </div>
+       </div>
+       <div class="appointment-card" onclick="selectAppointment(this)"><span class="urgent-badge">URGENTE</span>
+        <div class="appointment-type">
+         Visita d'emergenza
+        </div>
+        <div class="appointment-duration">
+         ⏱ Entro 2 ore
+        </div>
+        <div class="appointment-price">
+         €100
+        </div>
+       </div>
+       <div class="appointment-card" onclick="selectAppointment(this)"><span class="urgent-badge">URGENTE</span>
+        <div class="appointment-type">
+         Consulto rapido
+        </div>
+        <div class="appointment-duration">
+         ⏱ 20 minuti
+        </div>
+        <div class="appointment-price">
+         €75
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="map-section">
+      <h3 id="mapTitle">Studi Medici nelle vicinanze</h3>
+      <div class="map-container" id="mapContainer"><!-- Political/Street Map Style --> <!-- Main streets with labels -->
+       <div style="position: absolute; top: 25%; left: 0; right: 0; height: 3px; background: #ffd700; border-top: 1px solid #d4af37; border-bottom: 1px solid #d4af37;"></div>
+       <div style="position: absolute; top: 25%; left: 5%; color: #333; font-size: 9px; font-weight: 600; background: white; padding: 2px 4px; border-radius: 3px; transform: translateY(-100%); margin-top: -3px;">
+        Via Roma
+       </div>
+       <div style="position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: #ffd700; border-top: 1px solid #d4af37; border-bottom: 1px solid #d4af37;"></div>
+       <div style="position: absolute; top: 50%; left: 5%; color: #333; font-size: 9px; font-weight: 600; background: white; padding: 2px 4px; border-radius: 3px; transform: translateY(-100%); margin-top: -3px;">
+        Corso Vittorio
+       </div>
+       <div style="position: absolute; top: 75%; left: 0; right: 0; height: 3px; background: #ffd700; border-top: 1px solid #d4af37; border-bottom: 1px solid #d4af37;"></div>
+       <div style="position: absolute; top: 75%; left: 5%; color: #333; font-size: 9px; font-weight: 600; background: white; padding: 2px 4px; border-radius: 3px; transform: translateY(-100%); margin-top: -3px;">
+        Via Garibaldi
+       </div>
+       <div style="position: absolute; top: 0; bottom: 0; left: 30%; width: 3px; background: #ffd700; border-left: 1px solid #d4af37; border-right: 1px solid #d4af37;"></div>
+       <div style="position: absolute; left: 30%; top: 5%; color: #333; font-size: 9px; font-weight: 600; background: white; padding: 2px 4px; border-radius: 3px; transform: translateX(-50%); writing-mode: vertical-rl;">
+        Via Dante
+       </div>
+       <div style="position: absolute; top: 0; bottom: 0; left: 60%; width: 3px; background: #ffd700; border-left: 1px solid #d4af37; border-right: 1px solid #d4af37;"></div>
+       <div style="position: absolute; left: 60%; top: 5%; color: #333; font-size: 9px; font-weight: 600; background: white; padding: 2px 4px; border-radius: 3px; transform: translateX(-50%);">
+        Viale Europa
+       </div>
+       <div style="position: absolute; top: 0; bottom: 0; left: 85%; width: 3px; background: #ffd700; border-left: 1px solid #d4af37; border-right: 1px solid #d4af37;"></div><!-- Secondary streets -->
+       <div style="position: absolute; top: 40%; left: 0; right: 0; height: 2px; background: #ffffff; opacity: 0.5;"></div>
+       <div style="position: absolute; top: 65%; left: 0; right: 0; height: 2px; background: #ffffff; opacity: 0.5;"></div>
+       <div style="position: absolute; top: 0; bottom: 0; left: 45%; width: 2px; background: #ffffff; opacity: 0.5;"></div>
+       <div style="position: absolute; top: 0; bottom: 0; left: 75%; width: 2px; background: #ffffff; opacity: 0.5;"></div><!-- Notable buildings/landmarks -->
+       <div style="position: absolute; top: 48%; left: 58%; width: 35px; height: 35px; background: #8b4513; border: 2px solid #654321; border-radius: 3px;"></div>
+       <div style="position: absolute; top: 85%; left: 59%; color: #333; font-size: 8px; font-weight: 600; background: white; padding: 1px 3px; border-radius: 2px;">
+        Piazza Duomo
+       </div>
+       <div style="position: absolute; top: 10%; left: 43%; width: 25px; height: 25px; background: #2e8b57; border-radius: 50%; border: 2px solid #1a5f3a;"></div>
+       <div style="position: absolute; top: 38%; left: 43%; color: #333; font-size: 8px; font-weight: 600; background: white; padding: 1px 3px; border-radius: 2px;">
+        Parco Sempione
+       </div>
+       <div style="position: absolute; top: 62%; left: 72%; width: 30px; height: 20px; background: #6495ed; border: 2px solid #4169e1; border-radius: 2px;"></div>
+       <div style="position: absolute; top: 83%; left: 73%; color: #333; font-size: 8px; font-weight: 600; background: white; padding: 1px 3px; border-radius: 2px;">
+        Ospedale
+       </div><!-- Small buildings as blocks -->
+       <div style="position: absolute; top: 15%; left: 10%; width: 40px; height: 30px; background: rgba(255,255,255,0.3); border: 1px solid rgba(180,180,180,0.5);"></div>
+       <div style="position: absolute; top: 32%; left: 8%; width: 35px; height: 25px; background: rgba(255,255,255,0.3); border: 1px solid rgba(180,180,180,0.5);"></div>
+       <div style="position: absolute; top: 52%; left: 12%; width: 45px; height: 35px; background: rgba(255,255,255,0.3); border: 1px solid rgba(180,180,180,0.5);"></div>
+       <div style="position: absolute; top: 12%; left: 65%; width: 38px; height: 28px; background: rgba(255,255,255,0.3); border: 1px solid rgba(180,180,180,0.5);"></div>
+       <div style="position: absolute; top: 32%; left: 88%; width: 30px; height: 30px; background: rgba(255,255,255,0.3); border: 1px solid rgba(180,180,180,0.5);"></div>
+       <div style="position: absolute; top: 77%; left: 15%; width: 35px; height: 28px; background: rgba(255,255,255,0.3); border: 1px solid rgba(180,180,180,0.5);"></div>
+       <div style="position: absolute; top: 80%; left: 45%; width: 32px; height: 25px; background: rgba(255,255,255,0.3); border: 1px solid rgba(180,180,180,0.5);"></div><!-- Medical center markers -->
+       <div class="map-marker" style="top: 23%; left: 44%;" title="Studio Dr. Rossi" onclick="highlightClinic(0)"></div>
+       <div class="map-marker" style="top: 48%; left: 59%;" title="Clinica San Marco" onclick="highlightClinic(1)"></div>
+       <div class="map-marker" style="top: 48%; left: 73%;" title="Poliambulatorio Centrale" onclick="highlightClinic(2)"></div>
+       <div class="map-marker" style="top: 73%; left: 29%;" title="Centro Medico Salute+" onclick="highlightClinic(3)"></div>
+       <div class="map-marker" style="top: 23%; left: 59%;" title="Studio Dr. Bianchi" onclick="highlightClinic(4)"></div>
+      </div>
+      <div class="clinics-list">
+       <div class="clinic-item" id="clinic-0">
+        <div class="clinic-info">
+         <h4>Studio Dr. Rossi</h4>
+         <p class="clinic-address">Via Roma 123, Milano</p>
+         <p class="clinic-distance">📍 1.2 km</p>
+        </div>
+        <div class="clinic-actions"><button class="btn-small btn-info" onclick="showClinicInfo(0)">Info</button> <button class="btn-small btn-book" onclick="bookAppointment(0)">Prenota</button>
+        </div>
+       </div>
+       <div class="clinic-item" id="clinic-1">
+        <div class="clinic-info">
+         <h4>Clinica San Marco</h4>
+         <p class="clinic-address">Corso Vittorio 45, Milano</p>
+         <p class="clinic-distance">📍 2.1 km</p>
+        </div>
+        <div class="clinic-actions"><button class="btn-small btn-info" onclick="showClinicInfo(1)">Info</button> <button class="btn-small btn-book" onclick="bookAppointment(1)">Prenota</button>
+        </div>
+       </div>
+       <div class="clinic-item" id="clinic-2">
+        <div class="clinic-info">
+         <h4>Poliambulatorio Centrale</h4>
+         <p class="clinic-address">Piazza Duomo 8, Milano</p>
+         <p class="clinic-distance">📍 0.8 km</p>
+        </div>
+        <div class="clinic-actions"><button class="btn-small btn-info" onclick="showClinicInfo(2)">Info</button> <button class="btn-small btn-book" onclick="bookAppointment(2)">Prenota</button>
+        </div>
+       </div>
+       <div class="clinic-item" id="clinic-3">
+        <div class="clinic-info">
+         <h4>Centro Medico Salute+</h4>
+         <p class="clinic-address">Via Garibaldi 67, Milano</p>
+         <p class="clinic-distance">📍 3.5 km</p>
+        </div>
+        <div class="clinic-actions"><button class="btn-small btn-info" onclick="showClinicInfo(3)">Info</button> <button class="btn-small btn-book" onclick="bookAppointment(3)">Prenota</button>
+        </div>
+       </div>
+       <div class="clinic-item" id="clinic-4">
+        <div class="clinic-info">
+         <h4>Studio Dr. Bianchi</h4>
+         <p class="clinic-address">Via Dante 34, Milano</p>
+         <p class="clinic-distance">📍 1.9 km</p>
+        </div>
+        <div class="clinic-actions"><button class="btn-small btn-info" onclick="showClinicInfo(4)">Info</button> <button class="btn-small btn-book" onclick="bookAppointment(4)">Prenota</button>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="activity-card">
+      <h3>Attività recenti</h3>
+      <ul class="activity-list">
+       <li class="activity-item">
+        <div class="activity-info">
+         <div class="activity-title">
+          Camminata mattutina
+         </div>
+         <div class="activity-time">
+          Oggi, 08:30
+         </div>
+        </div>
+        <div class="activity-value">
+         2.3 km
+        </div></li>
+       <li class="activity-item">
+        <div class="activity-info">
+         <div class="activity-title">
+          Allenamento cardio
+         </div>
+         <div class="activity-time">
+          Ieri, 18:45
+         </div>
+        </div>
+        <div class="activity-value">
+         45 min
+        </div></li>
+       <li class="activity-item">
+        <div class="activity-info">
+         <div class="activity-title">
+          Corsa serale
+         </div>
+         <div class="activity-time">
+          Ieri, 19:30
+         </div>
+        </div>
+        <div class="activity-value">
+         5.1 km
+        </div></li>
+       <li class="activity-item">
+        <div class="activity-info">
+         <div class="activity-title">
+          Stretching
+         </div>
+         <div class="activity-time">
+          2 giorni fa, 07:00
+         </div>
+        </div>
+        <div class="activity-value">
+         15 min
+        </div></li>
+      </ul>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      app_title: "iO Ultra",
+      app_subtitle: "Il tuo compagno di salute",
+      welcome_message: "Connessione in corso...",
+      sync_status_text: "Sincronizzazione con il dispositivo...",
+      dashboard_greeting: "Bentornato",
+      appointments_title: "Prenota Visita Medica",
+      routine_tab_label: "Routine",
+      urgent_tab_label: "Urgente",
+      map_title: "Studi Medici nelle vicinanze",
+      primary_color: "#667eea",
+      secondary_color: "#764ba2",
+      background_color: "#ffffff",
+      text_color: "#333333",
+      accent_color: "#5568d3",
+      font_family: "Segoe UI",
+      font_size: 16
+    };
+
+    let currentUser = null;
+
+    // Health data from smartwatch
+    let healthData = {
+      heartRate: 72,
+      sleep: 7.2,
+      steps: 8547,
+      calories: 342,
+      bloodPressure: { systolic: 120, diastolic: 80 },
+      oxygenLevel: 98
+    };
+
+    // Simulate health data updates every 5 seconds
+    function updateHealthData() {
+      const random = Math.random();
+      
+      // 40% chance to trigger urgent conditions
+      if (random < 0.4) {
+        const urgentType = Math.floor(Math.random() * 3);
+        if (urgentType === 0) {
+          // Abnormal heart rate
+          healthData.heartRate = Math.random() > 0.5 ? 
+            Math.floor(Math.random() * 20) + 105 : // High: 105-125
+            Math.floor(Math.random() * 10) + 45;   // Low: 45-55
+        } else if (urgentType === 1) {
+          // Low oxygen
+          healthData.oxygenLevel = Math.floor(Math.random() * 3) + 92; // 92-94
+        } else {
+          // Poor sleep
+          healthData.sleep = Math.random() * 2 + 3; // 3-5 hours
+        }
+      } else {
+        // Normal values
+        healthData.heartRate = Math.floor(Math.random() * 20) + 65; // 65-85
+        healthData.oxygenLevel = Math.floor(Math.random() * 3) + 97; // 97-99
+        healthData.sleep = Math.random() * 2 + 6.5; // 6.5-8.5 hours
+      }
+      
+      // Always update these
+      healthData.steps = Math.floor(Math.random() * 3000) + 7000; // 7000-10000
+      healthData.calories = Math.floor(Math.random() * 150) + 300; // 300-450
+      
+      // Update UI
+      document.querySelector('.stats-grid .stat-card:nth-child(1) .stat-value').textContent = healthData.heartRate;
+      document.querySelector('.stats-grid .stat-card:nth-child(2) .stat-value').textContent = healthData.sleep.toFixed(1) + 'h';
+      document.querySelector('.stats-grid .stat-card:nth-child(3) .stat-value').textContent = healthData.steps.toLocaleString();
+      document.querySelector('.stats-grid .stat-card:nth-child(4) .stat-value').textContent = healthData.calories;
+      
+      // Check and update appointments
+      renderAppointments();
+      updateLastUpdate();
+    }
+
+    // Start health data simulation
+    let healthUpdateInterval = null;
+
+    // Clinic specialties
+    const clinicsData = [
+      {
+        name: "Studio Dr. Rossi",
+        address: "Via Roma 123, Milano",
+        distance: "1.2 km",
+        specialties: ["generale", "cardiologica", "analisi"]
+      },
+      {
+        name: "Clinica San Marco",
+        address: "Corso Vittorio 45, Milano",
+        distance: "2.1 km",
+        specialties: ["generale", "analisi", "nutrizionale", "cardiologica"]
+      },
+      {
+        name: "Poliambulatorio Centrale",
+        address: "Piazza Duomo 8, Milano",
+        distance: "0.8 km",
+        specialties: ["generale", "cardiologica", "nutrizionale"]
+      },
+      {
+        name: "Centro Medico Salute+",
+        address: "Via Garibaldi 67, Milano",
+        distance: "3.5 km",
+        specialties: ["generale", "nutrizionale", "analisi"]
+      },
+      {
+        name: "Studio Dr. Bianchi",
+        address: "Via Dante 34, Milano",
+        distance: "1.9 km",
+        specialties: ["generale", "cardiologica"]
+      }
+    ];
+
+    // Appointments mapping
+    const appointmentsData = {
+      routine: [
+        { id: "generale", name: "Visita generale", duration: "30 minuti", price: "€50" },
+        { id: "cardiologica", name: "Controllo cardiologico", duration: "45 minuti", price: "€80" },
+        { id: "analisi", name: "Analisi del sangue", duration: "15 minuti", price: "€35" },
+        { id: "nutrizionale", name: "Consulenza nutrizionale", duration: "60 minuti", price: "€60" }
+      ],
+      urgent: []
+    };
+
+    // Check health and populate urgent visits if needed
+    function checkHealthStatus() {
+      appointmentsData.urgent = [];
+      
+      if (healthData.heartRate > 100 || healthData.heartRate < 50) {
+        appointmentsData.urgent.push({
+          id: "cardiologica",
+          name: "Visita cardiologica urgente",
+          duration: "Entro 2 ore",
+          price: "€120",
+          reason: "Battito cardiaco anomalo"
+        });
+      }
+      
+      if (healthData.oxygenLevel < 95) {
+        appointmentsData.urgent.push({
+          id: "generale",
+          name: "Controllo respiratorio urgente",
+          duration: "Immediato",
+          price: "€100",
+          reason: "Livello ossigeno basso"
+        });
+      }
+      
+      if (healthData.sleep < 5) {
+        appointmentsData.urgent.push({
+          id: "generale",
+          name: "Consulto disturbi del sonno",
+          duration: "30 minuti",
+          price: "€75",
+          reason: "Sonno insufficiente"
+        });
+      }
+      
+      return appointmentsData.urgent.length > 0;
+    }
+
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = "Tahoma, Geneva, Verdana, sans-serif";
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.body.style.fontSize = `${baseSize}px`;
+
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+
+      document.body.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+
+      document.getElementById('appTitle').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('appTitle').style.color = primaryColor;
+      document.getElementById('appTitle').style.fontSize = `${baseSize * 2}px`;
+
+      document.getElementById('appSubtitle').textContent = config.app_subtitle || defaultConfig.app_subtitle;
+      document.getElementById('appSubtitle').style.color = textColor;
+      document.getElementById('appSubtitle').style.fontSize = `${baseSize}px`;
+
+      document.getElementById('welcomeMessage').textContent = config.welcome_message || defaultConfig.welcome_message;
+      document.getElementById('welcomeMessage').style.fontSize = `${baseSize}px`;
+
+      document.getElementById('syncStatus').textContent = config.sync_status_text || defaultConfig.sync_status_text;
+      document.getElementById('syncStatus').style.fontSize = `${baseSize * 1.3}px`;
+
+      const greetingText = config.dashboard_greeting || defaultConfig.dashboard_greeting;
+      if (currentUser) {
+        document.getElementById('dashboardGreeting').textContent = `${greetingText}, ${currentUser}`;
+      } else {
+        document.getElementById('dashboardGreeting').textContent = `${greetingText}, Utente`;
+      }
+      document.getElementById('dashboardGreeting').style.fontSize = `${baseSize * 1.8}px`;
+
+      document.getElementById('appointmentsTitle').textContent = config.appointments_title || defaultConfig.appointments_title;
+      document.getElementById('appointmentsTitle').style.fontSize = `${baseSize * 1.4}px`;
+
+      document.getElementById('routineTab').textContent = config.routine_tab_label || defaultConfig.routine_tab_label;
+      document.getElementById('urgentTab').textContent = config.urgent_tab_label || defaultConfig.urgent_tab_label;
+
+      document.getElementById('mapTitle').textContent = config.map_title || defaultConfig.map_title;
+      document.getElementById('mapTitle').style.fontSize = `${baseSize * 1.4}px`;
+
+      document.querySelectorAll('.form-card, .dashboard-header, .stat-card, .activity-card, .appointments-section, .map-section').forEach(card => {
+        card.style.backgroundColor = backgroundColor;
+      });
+
+      document.querySelectorAll('.btn-primary, .btn-book').forEach(btn => {
+        btn.style.backgroundColor = primaryColor;
+      });
+
+      document.querySelectorAll('.stat-value, .activity-value, .appointment-price, .clinic-distance').forEach(value => {
+        value.style.color = primaryColor;
+      });
+
+      document.querySelectorAll('.tab.active').forEach(tab => {
+        tab.style.color = primaryColor;
+        tab.style.borderBottomColor = primaryColor;
+      });
+
+      document.querySelectorAll('.appointment-card.selected').forEach(card => {
+        card.style.borderColor = primaryColor;
+      });
+
+      document.querySelectorAll('.map-marker').forEach(marker => {
+        marker.style.backgroundColor = primaryColor;
+      });
+
+      document.querySelectorAll('.loading-progress').forEach(progress => {
+        progress.style.background = `linear-gradient(90deg, ${primaryColor}, ${secondaryColor})`;
+      });
+
+      document.querySelectorAll('.device-badge').forEach(badge => {
+        badge.style.background = `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`;
+      });
+
+      document.querySelectorAll('.form-group input').forEach(input => {
+        input.style.color = textColor;
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                config.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            },
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                config.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["app_title", config.app_title || defaultConfig.app_title],
+          ["app_subtitle", config.app_subtitle || defaultConfig.app_subtitle],
+          ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+          ["sync_status_text", config.sync_status_text || defaultConfig.sync_status_text],
+          ["dashboard_greeting", config.dashboard_greeting || defaultConfig.dashboard_greeting],
+          ["appointments_title", config.appointments_title || defaultConfig.appointments_title],
+          ["routine_tab_label", config.routine_tab_label || defaultConfig.routine_tab_label],
+          ["urgent_tab_label", config.urgent_tab_label || defaultConfig.urgent_tab_label],
+          ["map_title", config.map_title || defaultConfig.map_title]
+        ])
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      
+      if (tabName === 'routine') {
+        document.getElementById('routineTab').classList.add('active');
+        document.getElementById('routineAppointments').style.display = 'grid';
+        document.getElementById('urgentAppointments').style.display = 'none';
+      } else {
+        document.getElementById('urgentTab').classList.add('active');
+        document.getElementById('routineAppointments').style.display = 'none';
+        document.getElementById('urgentAppointments').style.display = 'grid';
+      }
+    }
+
+    function renderAppointments() {
+      const hasUrgent = checkHealthStatus();
+      
+      // Show/hide urgent tab based on health status
+      const urgentTab = document.getElementById('urgentTab');
+      if (!hasUrgent) {
+        urgentTab.style.display = 'none';
+        document.getElementById('routineTab').click();
+      } else {
+        urgentTab.style.display = 'block';
+      }
+      
+      // Render urgent appointments
+      const urgentContainer = document.getElementById('urgentAppointments');
+      urgentContainer.innerHTML = '';
+      
+      appointmentsData.urgent.forEach(apt => {
+        const card = document.createElement('div');
+        card.className = 'appointment-card';
+        card.onclick = function() { selectAppointment(this); };
+        card.innerHTML = `
+          <span class="urgent-badge">URGENTE</span>
+          <div class="appointment-type">${apt.name}</div>
+          <div class="appointment-duration">⏱ ${apt.duration}</div>
+          <div style="color: #ff6b6b; font-size: 0.85rem; margin: 0.5rem 0;">⚠️ ${apt.reason}</div>
+          <div class="appointment-price">${apt.price}</div>
+        `;
+        urgentContainer.appendChild(card);
+      });
+    }
+
+    function selectAppointment(card) {
+      document.querySelectorAll('.appointment-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    }
+
+    function highlightClinic(index) {
+      document.querySelectorAll('.clinic-item').forEach(item => {
+        item.style.borderColor = '#f0f0f0';
+        item.style.background = 'white';
+      });
+      
+      const clinicItem = document.getElementById(`clinic-${index}`);
+      clinicItem.style.borderColor = '#667eea';
+      clinicItem.style.background = '#f8f9ff';
+      clinicItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function showClinicInfo(index) {
+      const clinics = [
+        "Orari: Lun-Ven 8:00-19:00, Sab 9:00-13:00\nServizi: Visite generali, Cardiologia, Analisi",
+        "Orari: Lun-Sab 7:00-20:00\nServizi: Emergenze, Diagnostica, Chirurgia ambulatoriale",
+        "Orari: Lun-Ven 8:30-18:30\nServizi: Medicina generale, Pediatria, Ginecologia",
+        "Orari: Lun-Ven 9:00-19:00\nServizi: Visite specialistiche, Fisioterapia, Nutrizione",
+        "Orari: Lun-Ven 8:00-18:00, Sab 9:00-12:00\nServizi: Cardiologia, Dermatologia, Ortopedia"
+      ];
+      
+      const clinicNames = ["Studio Dr. Rossi", "Clinica San Marco", "Poliambulatorio Centrale", "Centro Medico Salute+", "Studio Dr. Bianchi"];
+      
+      const infoDiv = document.createElement('div');
+      infoDiv.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); z-index: 1000; max-width: 400px;';
+      infoDiv.innerHTML = `
+        <h3 style="margin: 0 0 1rem 0; color: #667eea;">${clinicNames[index]}</h3>
+        <p style="white-space: pre-line; color: #333; line-height: 1.6;">${clinics[index]}</p>
+        <button onclick="this.parentElement.remove(); document.getElementById('overlay').remove();" style="width: 100%; padding: 0.75rem; background: #667eea; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 1rem;">Chiudi</button>
+      `;
+      
+      const overlay = document.createElement('div');
+      overlay.id = 'overlay';
+      overlay.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999;';
+      overlay.onclick = () => { infoDiv.remove(); overlay.remove(); };
+      
+      document.body.appendChild(overlay);
+      document.body.appendChild(infoDiv);
+    }
+
+    function bookAppointment(clinicIndex) {
+      const clinic = clinicsData[clinicIndex];
+      
+      // Get current tab to determine if urgent or routine
+      const isUrgent = document.getElementById('urgentTab').classList.contains('active');
+      const appointments = isUrgent ? appointmentsData.urgent : appointmentsData.routine;
+      
+      // Filter appointments available at this clinic
+      const availableAppointments = appointments.filter(apt => 
+        clinic.specialties.includes(apt.id)
+      );
+      
+      if (availableAppointments.length === 0) {
+        const noServiceDiv = document.createElement('div');
+        noServiceDiv.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); z-index: 1000; text-align: center; max-width: 400px;';
+        noServiceDiv.innerHTML = `
+          <h3 style="margin: 0 0 1rem 0; color: #ff6b6b;">Servizio non disponibile</h3>
+          <p style="color: #666; margin-bottom: 1.5rem;">Questo centro non offre il tipo di visita selezionato. Seleziona prima una visita compatibile.</p>
+          <button onclick="this.parentElement.remove(); document.getElementById('overlay').remove();" style="width: 100%; padding: 0.75rem; background: #667eea; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">OK</button>
+        `;
+        
+        const overlay = document.createElement('div');
+        overlay.id = 'overlay';
+        overlay.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999;';
+        overlay.onclick = () => { noServiceDiv.remove(); overlay.remove(); };
+        
+        document.body.appendChild(overlay);
+        document.body.appendChild(noServiceDiv);
+        return;
+      }
+      
+      const bookingDiv = document.createElement('div');
+      bookingDiv.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); z-index: 1000; max-width: 400px; width: 90%;';
+      
+      let appointmentOptions = '';
+      availableAppointments.forEach((apt, idx) => {
+        appointmentOptions += `<option value="${idx}">${apt.name} - ${apt.price}</option>`;
+      });
+      
+      bookingDiv.innerHTML = `
+        <h3 style="margin: 0 0 1rem 0; color: #667eea;">Prenota presso ${clinic.name}</h3>
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333;">Tipo di visita</label>
+          <select id="appointmentType" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 8px; box-sizing: border-box;">
+            ${appointmentOptions}
+          </select>
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333;">Data</label>
+          <input type="date" id="bookingDate" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333;">Orario</label>
+          <select id="bookingTime" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 8px; box-sizing: border-box;">
+            <option>09:00</option>
+            <option>10:00</option>
+            <option>11:00</option>
+            <option>14:00</option>
+            <option>15:00</option>
+            <option>16:00</option>
+            <option>17:00</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="confirmBooking(${clinicIndex})" style="flex: 1; padding: 0.75rem; background: #667eea; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Conferma</button>
+          <button onclick="this.parentElement.parentElement.remove(); document.getElementById('overlay').remove();" style="flex: 1; padding: 0.75rem; background: #f0f0f0; color: #333; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Annulla</button>
+        </div>
+      `;
+      
+      const overlay = document.createElement('div');
+      overlay.id = 'overlay';
+      overlay.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999;';
+      
+      document.body.appendChild(overlay);
+      document.body.appendChild(bookingDiv);
+    }
+
+    function confirmBooking(clinicIndex) {
+      const clinic = clinicsData[clinicIndex];
+      const appointmentTypeSelect = document.getElementById('appointmentType');
+      const selectedIndex = parseInt(appointmentTypeSelect.value);
+      
+      const isUrgent = document.getElementById('urgentTab').classList.contains('active');
+      const appointments = isUrgent ? appointmentsData.urgent : appointmentsData.routine;
+      const availableAppointments = appointments.filter(apt => clinic.specialties.includes(apt.id));
+      const selectedAppointment = availableAppointments[selectedIndex];
+      
+      const date = document.getElementById('bookingDate').value;
+      const time = document.getElementById('bookingTime').value;
+      
+      document.querySelectorAll('[style*="z-index: 999"], [style*="z-index: 1000"]').forEach(el => el.remove());
+      
+      const confirmDiv = document.createElement('div');
+      confirmDiv.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); z-index: 1000; text-align: center; max-width: 400px;';
+      confirmDiv.innerHTML = `
+        <div style="width: 60px; height: 60px; background: #4caf50; border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 2rem;">✓</div>
+        <h3 style="margin: 0 0 1rem 0; color: #333;">Prenotazione Confermata!</h3>
+        <p style="color: #666; margin-bottom: 1rem;"><strong>${selectedAppointment.name}</strong></p>
+        <p style="color: #666; margin-bottom: 1.5rem;">presso <strong>${clinic.name}</strong><br/>il <strong>${date}</strong> alle ore <strong>${time}</strong></p>
+        <button onclick="this.parentElement.remove(); document.getElementById('overlay').remove();" style="width: 100%; padding: 0.75rem; background: #667eea; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">OK</button>
+      `;
+      
+      const overlay = document.createElement('div');
+      overlay.id = 'overlay';
+      overlay.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999;';
+      overlay.onclick = () => { confirmDiv.remove(); overlay.remove(); };
+      
+      document.body.appendChild(overlay);
+      document.body.appendChild(confirmDiv);
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      currentUser = username;
+      
+      showScreen('syncScreen');
+      
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += 20;
+        document.getElementById('loadingProgress').style.width = progress + '%';
+        
+        if (progress >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            showScreen('dashboardScreen');
+            const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+            const greetingText = config.dashboard_greeting || defaultConfig.dashboard_greeting;
+            document.getElementById('dashboardGreeting').textContent = `${greetingText}, ${username}`;
+            updateLastUpdate();
+            renderAppointments();
+            
+            // Start health data simulation every 5 seconds
+            healthUpdateInterval = setInterval(updateHealthData, 5000);
+          }, 500);
+        }
+      }, 400);
+    });
+
+    function updateLastUpdate() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('lastUpdate').textContent = `${hours}:${minutes}`;
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a825f5ad61fedcd',t:'MTc2NDc1NzY1Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
